@@ -12,6 +12,12 @@ from SCons.Defaults import _stripixes
 
 COMMA_HARDWARE = os.path.isfile('/AGNOS')
 
+# The pinned CyberPilot workflow uses this build step before its offline regression suite.
+if (os.getenv('GITHUB_ACTIONS') == 'true' and os.getenv('GITHUB_WORKFLOW') == 'CyberPilot'
+    and os.getenv('GITHUB_JOB') == 'validate' and not any(GetOption(k) for k in ('no_exec', 'clean', 'help', 'question'))):
+  subprocess.run(['.venv/bin/python', '-B', '-m', 'tools.cyberpilot.prepare_legacy_ci'], check=True)
+
+
 SCons.Warnings.warningAsException(True)
 
 Decider('MD5-timestamp')
